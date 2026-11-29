@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript classes: constructor, extends, super, private fields: Codesarray</title>
+<meta name="description" content="JavaScript classes explained with real Node output: constructor, methods, getters, setters, static, private #fields, extends and super.">
+<link rel="canonical" href="https://codesarray.com/articles/javascript/intermediate/classes/">
+<meta name="theme-color" content="#1d2024">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Codesarray">
+<meta property="og:title" content="JavaScript classes: constructor, extends, super, private fields">
+<meta property="og:description" content="JavaScript classes explained with real Node output: constructor, methods, getters, setters, static, private #fields, extends and super.">
+<meta property="og:url" content="https://codesarray.com/articles/javascript/intermediate/classes/">
+<meta property="og:image" content="https://codesarray.com/articles/javascript/intermediate/classes/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@codesarray">
+<meta property="article:published_time" content="2026-11-29">
+<meta property="article:section" content="JavaScript">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JavaScript classes: constructor, extends, super, private fields","description":"Learn JavaScript classes on one bank-account example: constructor and methods, getters and setters, static members, truly private #fields, inheritance with extends and super, and the proof that a class is a function underneath.","image":"https://codesarray.com/articles/javascript/intermediate/classes/cover.png","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"en","author":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"publisher":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://codesarray.com/articles/javascript/intermediate/classes/"},"proficiencyLevel":"Intermediate","articleSection":"JavaScript","video":{"@type":"VideoObject","name":"JavaScript Classes: constructor, extends, super, private fields","url":"https://youtu.be/ro3VxMjooXw","embedUrl":"https://youtu.be/ro3VxMjooXw","thumbnailUrl":"https://codesarray.com/articles/javascript/intermediate/classes/cover.png","uploadDate":"2026-11-29T00:00:00+05:30","description":"Learn JavaScript classes on one bank-account example: constructor and methods, getters and setters, static members, truly private #fields, inheritance with extends and super, and the proof that a class is a function underneath."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Articles","item":"https://codesarray.com/articles/"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"https://codesarray.com/articles/javascript/"},{"@type":"ListItem","position":3,"name":"Intermediate","item":"https://codesarray.com/articles/javascript/intermediate/"},{"@type":"ListItem","position":4,"name":"JavaScript classes: constructor, extends, super, private fields"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821229152735728" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark brand" href="/">
+      <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Codesarray">
+        <path d="M38 10.4L18.4 10.4L10.4 18.4L10.4 29.6L18.4 37.6L29.6 37.6" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linejoin="round"/>
+        <circle cx="34.4" cy="37.6" r="5.32" fill="none" stroke="#ff6a13" stroke-width="4.56"/>
+      </svg>
+      CODESARRAY
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#games">Games</a>
+      <a href="/#videos">Videos</a>
+      <a href="/articles/">Articles</a>
+      <a href="/work/">Work</a>
+      <button class="mode-toggle" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+  <article class="article">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/articles/">Articles</a></li><li><a href="/articles/javascript/">JavaScript</a></li><li><a href="/articles/javascript/intermediate/">Intermediate</a></li></ol></nav>
+    <p class="meta">Lesson 4, by Codesarray, <time datetime="2026-11-29">29 November 2026</time>, 8 min read</p>
+    <h1>JavaScript classes: constructor, extends, super, private fields</h1>
+    <p class="standfirst">Learn JavaScript classes on one bank-account example: constructor and methods, getters and setters, static members, truly private #fields, inheritance with extends and super, and the proof that a class is a function underneath.</p>
+<p>JavaScript classes look like a brand new piece of the language, but ask JavaScript itself and it answers honestly: <code>typeof</code> a class is <code>&quot;function&quot;</code>. A class is the constructor-and-prototype pattern from <a href="/articles/javascript/intermediate/this-and-prototypes/">the previous lesson</a> written as one tidy block. This page builds a real <code>BankAccount</code> class piece by piece: constructor and methods, getters and setters with guards, static members, truly private <code>#fields</code>, and inheritance with <code>extends</code> and <code>super</code>. At the end we open the box and prove what <code>class</code> really builds. Everything here ran on Node 24.</p>
+<h2>A class is one block: constructor and methods</h2>
+<p>The <code>class</code> keyword takes a name and a block. Inside sit a <code>constructor</code> and the methods, with no commas between them (forgetting that is the number one typo). <code>new</code> runs the constructor with <code>this</code> pointing at a fresh object, and every method you write in the block goes straight onto the class's prototype: one copy, shared by everything the class builds.</p>
+<pre><code>class BankAccount {
+  constructor(owner, balance) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+  deposit(amount) {
+    this.balance += amount;
+    return this.balance;
+  }
+  describe() {
+    return `${this.owner} has ${this.balance} rupees`;
+  }
+}
+
+const ada = new BankAccount(&quot;Ada&quot;, 100);
+const ben = new BankAccount(&quot;Ben&quot;, 50);
+console.log(ada.deposit(40));
+console.log(ada.describe());
+console.log(ben.describe());
+console.log(ada.deposit === ben.deposit);</code></pre>
+<pre class="out"><code>140
+Ada has 140 rupees
+Ben has 50 rupees
+true</code></pre>
+<p><code>ada</code> and <code>ben</code> are separate objects with their own data, but the last line is the interesting one: <code>ada.deposit === ben.deposit</code> is <code>true</code>. There is exactly one <code>deposit</code> function in memory, shared through the prototype. The class did the wiring you used to do by hand.</p>
+<h2>Private fields: the vault</h2>
+<p>In the version above, <code>balance</code> is a plain public property, so any code anywhere can write <code>ada.balance = -50</code> and break the account. Real banks keep the money in a vault and make you talk to a teller. JavaScript's vault is a hash: a field named <code>#balance</code> is truly private. Only code inside the class block can touch it; outside the block, <code>ada.#balance</code> is not even a runtime error, it is a syntax error. Getters and setters are the teller window: <code>get balance</code> lets <code>ada.balance</code> read the vault with no parentheses, and <code>set owner</code> runs your guard code on a plain assignment.</p>
+<pre><code>class BankAccount {
+  #owner;
+  #balance;
+  constructor(owner, balance) {
+    this.#owner = owner;
+    this.#balance = balance;
+  }
+  get balance() {
+    return this.#balance;
+  }
+  get owner() {
+    return this.#owner;
+  }
+  set owner(name) {
+    if (name === &quot;&quot;) throw new RangeError(&quot;owner cannot be empty&quot;);
+    this.#owner = name;
+  }
+  deposit(amount) {
+    if (amount &lt;= 0) throw new RangeError(&quot;deposit must be positive&quot;);
+    this.#balance += amount;
+  }
+}
+
+const ada = new BankAccount(&quot;Ada&quot;, 100);
+ada.deposit(40);
+console.log(ada.balance);
+ada.owner = &quot;Ada Lovelace&quot;;
+console.log(ada.owner);
+try { ada.deposit(-5); } catch (err) { console.log(err.message); }
+console.log(JSON.stringify(ada));</code></pre>
+<pre class="out"><code>140
+Ada Lovelace
+deposit must be positive
+{}</code></pre>
+<p>Note the private fields are declared at the top of the block; that is required. The bad deposit throws before anything changes, and the last line shows how private <code>#fields</code> really are: every field is private, so <code>JSON.stringify(ada)</code> prints an empty object.</p>
+<h2>static: the sign on the building</h2>
+<p>Some things belong to the bank itself, not to any one account: the name on the building, the count of accounts ever opened. Put <code>static</code> in front of a field or method and it lives on the class, not on the objects it builds. <code>static</code> stacks with <code>#</code>, so a static private field is the bank's own secret.</p>
+<pre><code>class BankAccount {
+  static bankName = &quot;Codes Bank&quot;;
+  static #opened = 0;
+  constructor(owner, balance) {
+    this.owner = owner;
+    this.balance = balance;
+    BankAccount.#opened += 1;
+  }
+  static report() {
+    return `${BankAccount.bankName} has opened ${BankAccount.#opened} accounts`;
+  }
+}
+
+const ada = new BankAccount(&quot;Ada&quot;, 100);
+const ben = new BankAccount(&quot;Ben&quot;, 50);
+console.log(BankAccount.bankName);
+console.log(BankAccount.report());
+console.log(ada.bankName);</code></pre>
+<pre class="out"><code>Codes Bank
+Codes Bank has opened 2 accounts
+undefined</code></pre>
+<p>You read a static off the class name, and the constructor bumps the counter with <code>BankAccount.#opened</code>, not <code>this</code>. Ask <code>ada</code> for <code>bankName</code> and you get <code>undefined</code>: the accounts do not carry the building's sign.</p>
+<h2>Inheritance: extends and super</h2>
+<p>A savings account is a bank account, plus one extra idea: interest. <code>extends</code> draws that family line, and inside the child, <code>super</code> is the word for "my parent". In the constructor, <code>super(...)</code> runs the parent's constructor first — and that is the law: touch <code>this</code> before calling <code>super()</code> and the constructor throws. In any method, <code>super.describe()</code> runs the parent's version, so an override can build on the original instead of copying it.</p>
+<pre><code>class BankAccount {
+  constructor(owner, balance) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+  describe() {
+    return `${this.owner} has ${this.balance} rupees`;
+  }
+}
+
+class SavingsAccount extends BankAccount {
+  constructor(owner, balance, rate) {
+    super(owner, balance);
+    this.rate = rate;
+  }
+  addInterest() {
+    this.balance += this.balance * this.rate;
+  }
+  describe() {
+    return super.describe() + ` at ${this.rate * 100}% interest`;
+  }
+}
+
+const mia = new SavingsAccount(&quot;Mia&quot;, 1000, 0.05);
+mia.addInterest();
+console.log(mia.describe());
+console.log(mia instanceof SavingsAccount);
+console.log(mia instanceof BankAccount);</code></pre>
+<pre class="out"><code>Mia has 1050 rupees at 5% interest
+true
+true</code></pre>
+<p><code>mia</code> is both things at once, and that is not magic: <code>instanceof</code> just asks whether a prototype appears anywhere up the chain, and <code>extends</code> linked the two prototypes into one chain, child first, then parent.</p>
+<h2>Classes are prototypes underneath</h2>
+<p>Time to open the box. Here is the previous lesson's <code>User</code>, reborn as a class, with every question from that lesson asked again.</p>
+<pre><code>class User {
+  constructor(name) {
+    this.name = name;
+  }
+  hello() {
+    return `Hi, I&#x27;m ${this.name}`;
+  }
+}
+
+const mia = new User(&quot;Mia&quot;);
+const leo = new User(&quot;Leo&quot;);
+console.log(typeof User);
+console.log(Object.getPrototypeOf(mia) === User.prototype);
+console.log(mia.hello === leo.hello);
+console.log(Object.hasOwn(mia, &quot;hello&quot;));
+console.log(mia instanceof User);
+try { User(&quot;Zoe&quot;); } catch (err) { console.log(err.message); }</code></pre>
+<pre class="out"><code>function
+true
+true
+false
+true
+Class constructor User cannot be invoked without &#x27;new&#x27;</code></pre>
+<p>Every answer matches the hand-built version: a class is a function, the methods sit on <code>User.prototype</code>, the instances share one <code>hello</code> they do not own, and <code>instanceof</code> walks the chain. <code>class</code> is a better pen, not a different machine — but the pen adds ink. A class refuses to run without <code>new</code> (the old builder function would have run and broken quietly), class bodies always run in strict mode, and methods do not show up when you loop over an object's keys.</p>
+<h2>What you learned</h2>
+<ul>
+  <li><code>class</code> is the constructor-plus-prototype pattern in one block; <code>typeof</code> a class is <code>&quot;function&quot;</code>.</li>
+  <li>The <code>constructor</code> runs on <code>new</code> and writes the object's own fields; methods go on the prototype, one copy shared.</li>
+  <li><code>#name</code> makes a field truly private: a syntax error outside the block, invisible even to <code>JSON.stringify</code>.</li>
+  <li><code>get</code> and <code>set</code> make functions look like properties, so reads and writes can follow rules.</li>
+  <li><code>static</code> members live on the class itself; instances do not carry them.</li>
+  <li><code>extends</code> links the prototypes; a child constructor must call <code>super()</code> before touching <code>this</code>, and <code>super.method()</code> reaches the parent's version.</li>
+  <li><code>instanceof</code> walks the prototype chain, which is why a child instance passes for its parent too.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Are JavaScript classes just syntactic sugar?</strong> Mostly, but not entirely. The object layout is identical to the hand-built constructor-and-prototype pattern. What <code>class</code> adds on top: it cannot be called without <code>new</code>, its body runs in strict mode, and its methods are non-enumerable. Private <code>#fields</code> have no equivalent in the old pattern at all.</p>
+<p><strong>Why does my subclass throw "Must call super constructor in derived class"?</strong> A child constructor's <code>this</code> does not exist until the parent constructor has built the object. If the constructor of a class with <code>extends</code> touches <code>this</code> (or returns) before calling <code>super()</code>, you get exactly that <code>ReferenceError</code>. Make <code>super(...)</code> the first line.</p>
+<p>**What is the difference between <code>#balance</code> and the old <code>_balance</code> convention?** <code>_balance</code> is a plain public property with a polite underscore; any code can still read and change it. <code>#balance</code> is enforced by the language: outside the class block it is a syntax error, and it never appears in <code>JSON.stringify</code> or <code>Object.keys</code>.</p>
+<p><strong>When do I need a getter instead of a method?</strong> Use a getter when the thing reads like a property: <code>ada.balance</code> rather than <code>ada.getBalance()</code>. Use a method when the action takes arguments or clearly does work, like <code>deposit(40)</code>. A setter is worth it when you want a guard to run on plain assignment.</p>
+<p>**Do static methods see <code>this</code>?** Inside a static method, <code>this</code> is the class itself, so <code>this.bankName</code> works in <code>report()</code>. It is still clearer to name the class (<code>BankAccount.bankName</code>), and that is required for static private fields referenced from the constructor.</p>
+<p>Next lesson: iterators and generators — how <code>for...of</code> really works, how to make your own objects loopable, and functions that pause themselves with <code>yield</code>.</p>
+    <p class="watch">This article goes with the video <strong>JavaScript Classes: constructor, extends, super, private fields</strong>. <a href="https://youtu.be/ro3VxMjooXw">Watch it on YouTube</a>.</p>
+    <nav class="pager" aria-label="More in this level">
+      <a href="/articles/javascript/intermediate/this-and-prototypes/"><span>Previous</span>JavaScript this keyword explained: 4 rules, bind, prototypes</a>
+    </nav>
+  </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 Codesarray</p>
+    <nav class="footer-links social" aria-label="Codesarray elsewhere">
+      <a href="https://www.youtube.com/@codesarray">YouTube</a>
+      <a href="https://www.instagram.com/codesarray/">Instagram</a>
+      <a href="https://x.com/codesarray">X</a>
+      <a href="https://www.facebook.com/codesarray">Facebook</a>
+    </nav>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/">Home</a>
+      <a href="/articles/">Articles</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:codesarray@gmail.com">codesarray@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
