@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript iterators and generators: yield, for...of, lazy pipelines: Codesarray</title>
+<meta name="description" content="JavaScript iterators and generators explained with real Node output: the for...of protocol, Symbol.iterator, yield, and lazy ES2025 pipelines.">
+<link rel="canonical" href="https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/">
+<meta name="theme-color" content="#1d2024">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Codesarray">
+<meta property="og:title" content="JavaScript iterators and generators: yield, for...of, lazy pipelines">
+<meta property="og:description" content="JavaScript iterators and generators explained with real Node output: the for...of protocol, Symbol.iterator, yield, and lazy ES2025 pipelines.">
+<meta property="og:url" content="https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/">
+<meta property="og:image" content="https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@codesarray">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:section" content="JavaScript">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JavaScript iterators and generators: yield, for...of, lazy pipelines","description":"Learn JavaScript iterators and generators: the next() protocol behind for...of, Symbol.iterator to make your own objects loopable, function* and yield, and lazy pipelines over an infinite sequence with the ES2025 iterator helpers.","image":"https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/cover.png","datePublished":"2026-11-30","dateModified":"2026-11-30","inLanguage":"en","author":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"publisher":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/"},"proficiencyLevel":"Intermediate","articleSection":"JavaScript","video":{"@type":"VideoObject","name":"JavaScript Iterators and Generators: yield, for...of, lazy pipelines","url":"https://youtu.be/WMZB2mA5EzI","embedUrl":"https://youtu.be/WMZB2mA5EzI","thumbnailUrl":"https://codesarray.com/articles/javascript/intermediate/iterators-and-generators/cover.png","uploadDate":"2026-11-30T00:00:00+05:30","description":"Learn JavaScript iterators and generators: the next() protocol behind for...of, Symbol.iterator to make your own objects loopable, function* and yield, and lazy pipelines over an infinite sequence with the ES2025 iterator helpers."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Articles","item":"https://codesarray.com/articles/"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"https://codesarray.com/articles/javascript/"},{"@type":"ListItem","position":3,"name":"Intermediate","item":"https://codesarray.com/articles/javascript/intermediate/"},{"@type":"ListItem","position":4,"name":"JavaScript iterators and generators: yield, for...of, lazy pipelines"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821229152735728" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark brand" href="/">
+      <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Codesarray">
+        <path d="M38 10.4L18.4 10.4L10.4 18.4L10.4 29.6L18.4 37.6L29.6 37.6" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linejoin="round"/>
+        <circle cx="34.4" cy="37.6" r="5.32" fill="none" stroke="#ff6a13" stroke-width="4.56"/>
+      </svg>
+      CODESARRAY
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#games">Games</a>
+      <a href="/#videos">Videos</a>
+      <a href="/articles/">Articles</a>
+      <a href="/work/">Work</a>
+      <button class="mode-toggle" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+  <article class="article">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/articles/">Articles</a></li><li><a href="/articles/javascript/">JavaScript</a></li><li><a href="/articles/javascript/intermediate/">Intermediate</a></li></ol></nav>
+    <p class="meta">Lesson 5, by Codesarray, <time datetime="2026-11-30">30 November 2026</time>, 9 min read</p>
+    <h1>JavaScript iterators and generators: yield, for...of, lazy pipelines</h1>
+    <p class="standfirst">Learn JavaScript iterators and generators: the next() protocol behind for...of, Symbol.iterator to make your own objects loopable, function* and yield, and lazy pipelines over an infinite sequence with the ES2025 iterator helpers.</p>
+<p>JavaScript iterators and generators run every <code>for...of</code> loop you have ever written, and they hide one of the language's best surprises: call a generator function and none of its body runs. Not the first line, nothing. The body only moves when you ask for a value, and then it runs exactly as far as the first <code>yield</code> and freezes mid-function, locals intact, waiting. This page explains the protocol behind that trick: <code>next()</code> and <code>{ value, done }</code>, <code>Symbol.iterator</code> to make your own objects loopable, <code>function*</code> and <code>yield</code>, and lazy pipelines that sail through infinite data with the ES2025 iterator helpers. Everything here ran on Node 24.</p>
+<h2>The iteration protocol: next() and { value, done }</h2>
+<p>Think of a book with a bookmark. The book is the data; the bookmark remembers where you are. In JavaScript the bookmark is called an iterator, and it has one job: a method named <code>next()</code>. Every call reads one item, moves the bookmark forward, and answers with the same little report: <code>value</code>, the item it found, and <code>done</code>, a boolean that says whether the bookmark is past the end. <code>for...of</code> is just a polite loop that calls <code>next()</code> again and again until <code>done</code> says <code>true</code>.</p>
+<p>You can catch it in the act. Ask an array for its own iterator and drive it by hand:</p>
+<pre><code>const nums = [10, 20, 30];
+
+const it = nums[Symbol.iterator]();
+console.log(it.next());
+console.log(it.next());
+console.log(it.next());
+console.log(it.next());
+
+const it2 = nums[Symbol.iterator]();
+let result = it2.next();
+while (!result.done) {
+  console.log(result.value);
+  result = it2.next();
+}</code></pre>
+<pre class="out"><code>{ value: 10, done: false }
+{ value: 20, done: false }
+{ value: 30, done: false }
+{ value: undefined, done: true }
+10
+20
+30</code></pre>
+<p>Three items, three reports with <code>done: false</code>, and then the fourth call falls off the end: <code>value: undefined, done: true</code>. The while loop at the bottom is <code>for...of</code> played in slow motion — grab a fresh iterator, keep reading reports until <code>done</code> is <code>true</code> — and it prints the same <code>10 20 30</code> with no <code>for...of</code> in sight.</p>
+<h2>Symbol.iterator: make any object loopable</h2>
+<p>Who gets to hand out bookmarks? Anything with a method stored at the key <code>Symbol.iterator</code>. That is called an iterable. Arrays, strings, <code>Map</code> and <code>Set</code> all have it; a plain object does not, which is why looping over one throws "is not iterable".</p>
+<p>Here is the beautiful part. A music player does not care how your playlist stores its songs; it only ever asks one thing: next song, please. Write that one method on your object and every loop in the language can play it:</p>
+<pre><code>const playlist = {
+  name: &quot;Road Trip&quot;,
+  songs: [&quot;Dream On&quot;, &quot;Yellow&quot;, &quot;Africa&quot;],
+
+  [Symbol.iterator]() {
+    const songs = this.songs;
+    let i = 0;
+    return {
+      next() {
+        if (i &lt; songs.length) {
+          return { value: songs[i++], done: false };
+        }
+        return { value: undefined, done: true };
+      },
+    };
+  },
+};
+
+for (const song of playlist) {
+  console.log(song);
+}
+
+console.log([...playlist]);
+const [first] = playlist;
+console.log(first);</code></pre>
+<pre class="out"><code>Dream On
+Yellow
+Africa
+[ &#x27;Dream On&#x27;, &#x27;Yellow&#x27;, &#x27;Africa&#x27; ]
+Dream On</code></pre>
+<p>The method returns an iterator: an object with a <code>next()</code> that reports the current song and moves a counter, or reports <code>done: true</code> when the songs run out. That one method unlocks everything at once — <code>for...of</code>, spread, and destructuring all work on your own object, because they all speak the same protocol.</p>
+<h2>Generators: a function with a pause button</h2>
+<p>That hand-written iterator was bookkeeping: a counter, an <code>if</code>, two report objects, for three songs. JavaScript has a machine that writes iterators for you — the generator. Put a star after the <code>function</code> keyword and use a new word inside: <code>yield</code>.</p>
+<p>A normal function is a movie with no remote: it plays start to finish, every time. A generator plays to the next <code>yield</code>, hands you a value, and pauses — locals, position, everything kept warm — until the next <code>next()</code> resumes it exactly where it stopped.</p>
+<pre><code>function* countdown() {
+  console.log(&quot;Ready...&quot;);
+  yield 3;
+  yield 2;
+  yield 1;
+  console.log(&quot;Lift off!&quot;);
+}
+
+const g = countdown();
+console.log(g.next());
+console.log(g.next());
+console.log(g.next());
+console.log(g.next());
+
+const playlist = {
+  songs: [&quot;Dream On&quot;, &quot;Yellow&quot;, &quot;Africa&quot;],
+  *[Symbol.iterator]() {
+    yield* this.songs;
+  },
+};
+
+console.log([...playlist]);</code></pre>
+<pre class="out"><code>Ready...
+{ value: 3, done: false }
+{ value: 2, done: false }
+{ value: 1, done: false }
+Lift off!
+{ value: undefined, done: true }
+[ &#x27;Dream On&#x27;, &#x27;Yellow&#x27;, &#x27;Africa&#x27; ]</code></pre>
+<p>Look closely at the order. <code>const g = countdown()</code> prints nothing — calling a generator runs none of the body; it only builds the iterator. The first <code>g.next()</code> runs the body for real: <code>Ready...</code> prints, the function reaches <code>yield 3</code>, and freezes. Each later call resumes the freeze, and the fourth one runs past the last <code>yield</code> to the end, through <code>Lift off!</code>, and reports <code>done: true</code>.</p>
+<p>The playlist comes back too, rewritten: the whole fourteen-line hand-written iterator is now one line, <code>yield* this.songs</code>. <code>yield*</code> means "yield everything from that iterable, one by one". Same protocol underneath; the generator just writes it for you.</p>
+<h2>Lazy pipelines over an infinite generator</h2>
+<p>Now the superpower. An array is a warehouse: every value built up front and stored in memory, whether anyone reads it or not. An iterator is a conveyor belt: nothing exists until someone asks, and then it makes exactly one item. Which means you can put infinity on the belt — a <code>while (true)</code> loop that yields forever is a perfectly good generator, as long as you never ask it for everything.</p>
+<p>Since ES2025, iterators carry their own helpers — <code>map</code>, <code>filter</code>, <code>take</code>, <code>drop</code>, <code>toArray</code> — straight on the iterator. They look like array methods, but they are belt sections: each processes one item at a time, on demand.</p>
+<pre><code>function* naturals() {
+  let n = 1;
+  while (true) {
+    yield n++;
+  }
+}
+
+const evenSquares = naturals()
+  .map((n) =&gt; n * n)
+  .filter((n) =&gt; n % 2 === 0)
+  .take(4)
+  .toArray();
+console.log(evenSquares);
+
+console.log(naturals().drop(99).take(3).toArray());
+
+function* chain(...sources) {
+  for (const source of sources) {
+    yield* source;
+  }
+}
+
+console.log(chain([1, 2], new Set([3]), &quot;ab&quot;).toArray());</code></pre>
+<pre class="out"><code>[ 4, 16, 36, 64 ]
+[ 100, 101, 102 ]
+[ 1, 2, 3, &#x27;a&#x27;, &#x27;b&#x27; ]</code></pre>
+<p>The first four even squares, from an infinite sequence, and it finishes instantly — <code>take(4)</code> is the guard rail that stops the belt asking after four items pass, so only a handful of numbers ever existed. <code>drop(99).take(3)</code> skips ninety-nine and grabs three, no loop in sight. ES2026 adds <code>Iterator.concat</code> to glue belts end to end; it has not landed in Node yet, and the four-line <code>chain</code> generator above does the same job today: an array, a <code>Set</code> and a string, three different containers on one smooth belt.</p>
+<p>One warning: never spread an infinite iterator. Spread is a warehouse move — it asks for everything, forever.</p>
+<h2>One iterator, one trip</h2>
+<p>One last catch, and it bites almost everyone:</p>
+<pre><code>const nums = [10, 20, 30];
+const it = nums.values();
+console.log([...it]);
+console.log([...it]);</code></pre>
+<pre class="out"><code>[ 10, 20, 30 ]
+[]</code></pre>
+<p>The second spread prints an empty array. An iterator is one bookmark, for one trip: the first spread drove it all the way to <code>done</code>, and a finished iterator stays finished. The array itself is re-iterable — ask it again and <code>Symbol.iterator</code> hands you a fresh bookmark — but the old bookmark never rewinds.</p>
+<h2>What you learned</h2>
+<ul>
+  <li>An iterator is a bookmark: <code>next()</code> returns <code>{ value, done }</code>, and <code>for...of</code> just calls it until <code>done</code> is <code>true</code>.</li>
+  <li>An iterable is anything with a method at the key <code>Symbol.iterator</code>; write that one method and <code>for...of</code>, spread and destructuring all work on your object.</li>
+  <li><code>function*</code> builds the iterator for you: <code>yield</code> pauses with all locals kept, <code>next()</code> resumes, and calling the generator runs none of the body.</li>
+  <li><code>yield*</code> delegates to another iterable — a hand-written iterator often collapses to one line.</li>
+  <li>Iterators are lazy: an infinite generator is fine, and the ES2025 helpers <code>map</code>, <code>filter</code>, <code>take</code>, <code>drop</code> and <code>toArray</code> process one item at a time, with <code>take</code> as the guard rail.</li>
+  <li>An iterator is one bookmark for one trip: spread it twice and the second spread gets <code>[]</code>.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Why does calling my generator do nothing?</strong> That is the design. Calling a generator function builds and returns the iterator; the body waits. The first <code>next()</code> runs it to the first <code>yield</code> and pauses there. If you want eager code plus lazy values, put the eager part in a normal function that returns the generator's iterator.</p>
+<p><strong>What is the difference between an iterable and an iterator?</strong> An iterable is something you can loop over: it has a <code>[Symbol.iterator]()</code> method that hands out iterators. An iterator is the bookmark itself: it has <code>next()</code>. Generators blur the line by being both, which is why <code>for...of</code> works directly on a generator object.</p>
+<p><strong>When should I use a generator instead of an array?</strong> When the values are expensive, endless, or read at most once: paging through an API, walking a tree, streaming lines from a file, or any sequence where you might stop early. If you need the values more than once, or need their length and random access, build the array.</p>
+<p><strong>Do the iterator helpers work on arrays?</strong> Not directly — <code>map</code> on an array is the eager array method. Get the array's iterator first: <code>nums.values().map(...).take(2)</code> stays lazy. On any iterator (including every generator object), the ES2025 helpers <code>map</code>, <code>filter</code>, <code>take</code>, <code>drop</code> and <code>toArray</code> are available in Node 24.</p>
+<p><strong>Why does spreading my iterator a second time give an empty array?</strong> The first spread consumed it: spread calls <code>next()</code> until <code>done</code> is <code>true</code>, and a finished iterator never rewinds. Spread the iterable (the array) instead of a saved iterator, or ask for a fresh iterator each time.</p>
+<p>Next lesson: promises and async/await — how JavaScript waits for slow things without freezing, and how one picture of the event loop makes it all click.</p>
+    <p class="watch">This article goes with the video <strong>JavaScript Iterators and Generators: yield, for...of, lazy pipelines</strong>. <a href="https://youtu.be/WMZB2mA5EzI">Watch it on YouTube</a>.</p>
+    <nav class="pager" aria-label="More in this level">
+      <a href="/articles/javascript/intermediate/classes/"><span>Previous</span>JavaScript classes: constructor, extends, super, private fields</a>
+    </nav>
+  </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 Codesarray</p>
+    <nav class="footer-links social" aria-label="Codesarray elsewhere">
+      <a href="https://www.youtube.com/@codesarray">YouTube</a>
+      <a href="https://www.instagram.com/codesarray/">Instagram</a>
+      <a href="https://x.com/codesarray">X</a>
+      <a href="https://www.facebook.com/codesarray">Facebook</a>
+    </nav>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/">Home</a>
+      <a href="/articles/">Articles</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:codesarray@gmail.com">codesarray@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
