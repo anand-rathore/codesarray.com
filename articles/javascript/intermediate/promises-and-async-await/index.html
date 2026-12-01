@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript promises and async/await: then, catch, Promise.all: Codesarray</title>
+<meta name="description" content="JavaScript promises and async await explained with real Node output: the event loop, then/catch/finally, async/await, Promise.all and fetch.">
+<link rel="canonical" href="https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/">
+<meta name="theme-color" content="#1d2024">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Codesarray">
+<meta property="og:title" content="JavaScript promises and async/await: then, catch, Promise.all">
+<meta property="og:description" content="JavaScript promises and async await explained with real Node output: the event loop, then/catch/finally, async/await, Promise.all and fetch.">
+<meta property="og:url" content="https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/">
+<meta property="og:image" content="https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@codesarray">
+<meta property="article:published_time" content="2026-12-01">
+<meta property="article:section" content="JavaScript">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JavaScript promises and async/await: then, catch, Promise.all","description":"Learn JavaScript promises and async await: the event loop in one picture, then/catch/finally chains, async functions with try/catch, Promise.all against sequential awaits, fetch, and ES2026's Array.fromAsync.","image":"https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/cover.png","datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"publisher":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/"},"proficiencyLevel":"Intermediate","articleSection":"JavaScript","video":{"@type":"VideoObject","name":"JavaScript Promises and async/await: then, catch, Promise.all","url":"https://youtu.be/Ydvd-P1MR_E","embedUrl":"https://youtu.be/Ydvd-P1MR_E","thumbnailUrl":"https://codesarray.com/articles/javascript/intermediate/promises-and-async-await/cover.png","uploadDate":"2026-12-01T00:00:00+05:30","description":"Learn JavaScript promises and async await: the event loop in one picture, then/catch/finally chains, async functions with try/catch, Promise.all against sequential awaits, fetch, and ES2026's Array.fromAsync."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Articles","item":"https://codesarray.com/articles/"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"https://codesarray.com/articles/javascript/"},{"@type":"ListItem","position":3,"name":"Intermediate","item":"https://codesarray.com/articles/javascript/intermediate/"},{"@type":"ListItem","position":4,"name":"JavaScript promises and async/await: then, catch, Promise.all"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821229152735728" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark brand" href="/">
+      <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Codesarray">
+        <path d="M38 10.4L18.4 10.4L10.4 18.4L10.4 29.6L18.4 37.6L29.6 37.6" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linejoin="round"/>
+        <circle cx="34.4" cy="37.6" r="5.32" fill="none" stroke="#ff6a13" stroke-width="4.56"/>
+      </svg>
+      CODESARRAY
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#games">Games</a>
+      <a href="/#videos">Videos</a>
+      <a href="/articles/">Articles</a>
+      <a href="/work/">Work</a>
+      <button class="mode-toggle" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+  <article class="article">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/articles/">Articles</a></li><li><a href="/articles/javascript/">JavaScript</a></li><li><a href="/articles/javascript/intermediate/">Intermediate</a></li></ol></nav>
+    <p class="meta">Lesson 6, by Codesarray, <time datetime="2026-12-01">1 December 2026</time>, 8 min read</p>
+    <h1>JavaScript promises and async/await: then, catch, Promise.all</h1>
+    <p class="standfirst">Learn JavaScript promises and async await: the event loop in one picture, then/catch/finally chains, async functions with try/catch, Promise.all against sequential awaits, fetch, and ES2026's Array.fromAsync.</p>
+<p>JavaScript promises and async await make sense the moment you see what <code>fetch</code> actually hands you: not your data, but <code>Promise { &lt;pending&gt; }</code> — an IOU. This page explains the machinery behind that IOU: the event loop in one picture, callbacks and why they pyramid, promises with <code>then</code>, <code>catch</code> and <code>finally</code>, <code>async</code>/<code>await</code> with ordinary <code>try/catch</code>, the combinators <code>Promise.all</code>, <code>allSettled</code>, <code>any</code>, <code>race</code> and <code>try</code>, and finally <code>fetch</code> and ES2026's <code>Array.fromAsync</code>. Everything here ran on Node 24, including the timings.</p>
+<h2>The event loop: how JavaScript waits without freezing</h2>
+<p>JavaScript runs your code on a single thread — one cook, in one kitchen, doing one thing at a time. If the cook stood staring at a pasta pot for ten minutes, the whole kitchen would freeze. So JavaScript never waits: slow things (timers, file reads, network requests) run off to the side, and when one finishes, its callback joins a queue. Whenever the call stack is free, the event loop hands the cook the next callback.</p>
+<pre><code>function step(name, ms, onDone) {
+  setTimeout(() =&gt; {
+    console.log(name, &quot;done&quot;);
+    onDone();
+  }, ms);
+}
+
+console.log(&quot;Start dinner&quot;);
+step(&quot;Boil pasta&quot;, 300, () =&gt; {
+  step(&quot;Make sauce&quot;, 200, () =&gt; {
+    step(&quot;Serve&quot;, 100, () =&gt; {
+      console.log(&quot;Dinner is ready&quot;);
+    });
+  });
+});
+console.log(&quot;Chop the salad while waiting&quot;);</code></pre>
+<pre class="out"><code>Start dinner
+Chop the salad while waiting
+Boil pasta done
+Make sauce done
+Serve done
+Dinner is ready</code></pre>
+<p>The last line of code prints second, because the cook never stands still. That part is beautiful. The shape of the code is not: each step hides inside the previous step's callback, pushing the code further right. Three steps is readable; ten is the pyramid of doom.</p>
+<h2>Promises: then, catch, finally</h2>
+<p>A promise is a restaurant buzzer: not your food, a placeholder for food that is coming. It is an object in one of three states — pending, fulfilled (your value is ready) or rejected (here is the error) — and once it settles, it never changes again. You attach what happens next: <code>.then</code> runs on the value, <code>.catch</code> runs on a failure, <code>.finally</code> runs either way. The trick that kills the pyramid is that <code>then</code> returns a new promise, so returning the next step from inside a <code>then</code> chains them flat:</p>
+<pre><code>function step(name, ms) {
+  return new Promise((resolve) =&gt; {
+    setTimeout(() =&gt; resolve(name + &quot; done&quot;), ms);
+  });
+}
+
+function dropThePlate(ms) {
+  return new Promise((_, reject) =&gt; {
+    setTimeout(() =&gt; reject(new Error(&quot;the plate broke&quot;)), ms);
+  });
+}
+
+const p = step(&quot;Boil pasta&quot;, 300);
+console.log(p);
+
+p.then((msg) =&gt; {
+    console.log(msg);
+    return step(&quot;Make sauce&quot;, 200);
+  })
+  .then((msg) =&gt; {
+    console.log(msg);
+    return dropThePlate(100);
+  })
+  .then(() =&gt; console.log(&quot;Serve done&quot;))
+  .catch((err) =&gt; console.log(&quot;Caught:&quot;, err.message))
+  .finally(() =&gt; console.log(&quot;Kitchen closed&quot;));</code></pre>
+<pre class="out"><code>Promise { &lt;pending&gt; }
+Boil pasta done
+Make sauce done
+Caught: the plate broke
+Kitchen closed</code></pre>
+<p>Note what the rejection did: "Serve done" never printed. A rejected promise skips every remaining <code>then</code> and jumps to the nearest <code>catch</code>, so one <code>catch</code> at the end handles a failure anywhere in the chain. <code>finally</code> ran regardless.</p>
+<h2>async/await: a pause button for promises</h2>
+<p><code>async</code>/<code>await</code> is the same machinery with better syntax. Put <code>async</code> before a function and you may use <code>await</code> inside it: <code>await</code> takes a promise, pauses this function — and only this function — until the promise settles, then hands back the unwrapped value. A rejected promise throws instead, which means ordinary <code>try/catch</code> works again.</p>
+<pre><code>async function makeDinner() {
+  try {
+    console.log(await step(&quot;Boil pasta&quot;, 300));
+    console.log(await step(&quot;Make sauce&quot;, 200));
+    console.log(await step(&quot;Serve&quot;, 100));
+    return &quot;Dinner is ready&quot;;
+  } catch (err) {
+    return &quot;Caught: &quot; + err.message;
+  }
+}
+
+const promise = makeDinner();
+console.log(&quot;Chop the salad while waiting&quot;);
+console.log(await promise);</code></pre>
+<pre class="out"><code>Chop the salad while waiting
+Boil pasta done
+Make sauce done
+Serve done
+Dinner is ready</code></pre>
+<p>"Chop the salad" still prints first: <code>makeDinner</code> froze at its first <code>await</code>, but the program kept going. An async function always returns a promise — whatever it returns arrives wrapped, which is why the caller awaits it.</p>
+<h2>Promise.all, allSettled, any, race and Promise.try</h2>
+<p>Awaiting independent tasks one at a time is the most common async/await mistake. Three 300 ms steps in a row cost the sum; <code>Promise.all</code> starts them together and costs the slowest:</p>
+<pre><code>let t = Date.now();
+await step(&quot;pasta&quot;, 300);
+await step(&quot;sauce&quot;, 300);
+await step(&quot;salad&quot;, 300);
+console.log(&quot;One at a time:&quot;, Date.now() - t, &quot;ms&quot;);
+
+t = Date.now();
+const dishes = await Promise.all(
+  [step(&quot;pasta&quot;, 300), step(&quot;sauce&quot;, 300), step(&quot;salad&quot;, 300)]);
+console.log(&quot;Promise.all:  &quot;, Date.now() - t, &quot;ms&quot;, dishes);</code></pre>
+<pre class="out"><code>One at a time: 915 ms
+Promise.all:   312 ms [ &#x27;pasta&#x27;, &#x27;sauce&#x27;, &#x27;salad&#x27; ]</code></pre>
+<p><code>Promise.all</code> is all-or-nothing: one rejection rejects the whole batch. Its cousins cover the other cases. <code>Promise.allSettled</code> never rejects and reports every result (<code>[ &#x27;fulfilled&#x27;, &#x27;rejected&#x27; ]</code> in the video's run). <code>Promise.any</code> returns the first success and ignores failures — perfect for mirrors of the same download. <code>Promise.race</code> returns the first to settle, success or failure, which is how timeouts are built. And ES2025's <code>Promise.try</code> starts a chain from any function, so even a synchronous throw lands in your <code>catch</code> as a rejection.</p>
+<h2>fetch and Array.fromAsync</h2>
+<p>The real world of promises is the network. <code>fetch(url)</code> returns a promise that fulfils with a response object as soon as the headers arrive; the body is still streaming, so <code>res.json()</code> is a second promise. Two awaits per request — and independent requests are perfect for <code>Promise.all</code>:</p>
+<pre><code>const res = await fetch(&quot;https://jsonplaceholder.typicode.com/todos/1&quot;);
+const todo = await res.json();
+console.log(res.status, todo.title);
+
+const [r1, r2] = await Promise.all([
+  fetch(&quot;https://jsonplaceholder.typicode.com/users/1&quot;),
+  fetch(&quot;https://jsonplaceholder.typicode.com/users/2&quot;),
+]);
+console.log((await r1.json()).name, &quot;and&quot;, (await r2.json()).name);</code></pre>
+<pre class="out"><code>200 delectus aut autem
+Leanne Graham and Ervin Howell</code></pre>
+<p>ES2026 adds <code>Array.fromAsync</code>: like <code>Array.from</code>, but for async sources (an async generator, or promises arriving one by one). It awaits each item and gives you one promise of the whole array — <code>await Array.fromAsync(backup())</code> in the video collects three pretend downloads into <code>[ &#x27;photos.zip&#x27;, &#x27;music.zip&#x27;, &#x27;docs.zip&#x27; ]</code>.</p>
+<h2>One last prediction</h2>
+<pre><code>async function cook() {
+  console.log(&quot;one&quot;);
+  const msg = await Promise.resolve(&quot;two&quot;);
+  console.log(msg);
+  return &quot;three&quot;;
+}
+
+cook().then((msg) =&gt; console.log(msg));
+console.log(&quot;four&quot;);</code></pre>
+<pre class="out"><code>one
+four
+two
+three</code></pre>
+<p>An async function runs like a normal function until its first <code>await</code>. Then it suspends and hands control back — even when the promise is already resolved — so the caller's "four" beats the resumed function's "two", and the return value "three" arrives last through the <code>then</code>.</p>
+<h2>What you learned</h2>
+<ul>
+  <li>The event loop: one thread, slow work beside the stack, callbacks queue up when it finishes.</li>
+  <li>A promise settles once: pending, then fulfilled or rejected; <code>then</code> chains, <code>catch</code> handles, <code>finally</code> always runs.</li>
+  <li><code>await</code> pauses the function, never the program, and makes <code>try/catch</code> work for async code.</li>
+  <li><code>Promise.all</code> for a batch, <code>allSettled</code> for every result, <code>any</code> for the first success, <code>race</code> for the first to settle, <code>Promise.try</code> for a safe start.</li>
+  <li><code>fetch</code> is two awaits (response, then body); ES2026's <code>Array.fromAsync</code> collects an async source into an array.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Is await the same as blocking?</strong> No. <code>await</code> suspends only the async function it appears in; the rest of the program keeps running. The quiz above proves it: the caller's <code>console.log(&quot;four&quot;)</code> runs while <code>cook</code> is suspended at its <code>await</code>.</p>
+<p><strong>When should I use .then instead of await?</strong> Inside an <code>async</code> function, prefer <code>await</code> — it reads top to bottom and works with <code>try/catch</code>. <code>.then</code> is still right at the top level of older scripts, or when you want to attach a handler and move on without waiting. Avoid mixing both styles on the same promise.</p>
+<p><strong>Does Promise.all run things in parallel?</strong> It runs them concurrently: all the timers or requests are started before any is awaited, so they overlap. JavaScript itself still executes your code on one thread; the waiting overlaps, not the computation.</p>
+<p><strong>What happens if one promise in Promise.all rejects?</strong> The combined promise rejects immediately with that error, and the other results are discarded (the underlying tasks still run to completion). If you need every outcome, use <code>Promise.allSettled</code>, which never rejects and reports <code>{ status, value }</code> or <code>{ status, reason }</code> per item.</p>
+<p><strong>Why does my async function return a pending promise when I console.log it?</strong> Because every async function returns a promise, and you logged it before it settled. Await it (<code>console.log(await fn())</code>) or attach a <code>then</code> to see the value.</p>
+<p>Next lesson: stacks and queues — building a proper queue (and why <code>shift()</code> is a trap), and checking brackets with a stack.</p>
+    <p class="watch">This article goes with the video <strong>JavaScript Promises and async/await: then, catch, Promise.all</strong>. <a href="https://youtu.be/Ydvd-P1MR_E">Watch it on YouTube</a>.</p>
+    <nav class="pager" aria-label="More in this level">
+      <a href="/articles/javascript/intermediate/iterators-and-generators/"><span>Previous</span>JavaScript iterators and generators: yield, for...of, lazy pipelines</a>
+    </nav>
+  </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 Codesarray</p>
+    <nav class="footer-links social" aria-label="Codesarray elsewhere">
+      <a href="https://www.youtube.com/@codesarray">YouTube</a>
+      <a href="https://www.instagram.com/codesarray/">Instagram</a>
+      <a href="https://x.com/codesarray">X</a>
+      <a href="https://www.facebook.com/codesarray">Facebook</a>
+    </nav>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/">Home</a>
+      <a href="/articles/">Articles</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:codesarray@gmail.com">codesarray@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
