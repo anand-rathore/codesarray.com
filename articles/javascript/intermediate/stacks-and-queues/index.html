@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript stacks and queues: why shift() is slow and the fix: Codesarray</title>
+<meta name="description" content="JavaScript stack and queue explained with real Node output: why shift() took 13.2 s on 100,000 items, the O(1) head-pointer fix, a Deque, and bracket matching.">
+<link rel="canonical" href="https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/">
+<meta name="theme-color" content="#1d2024">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Codesarray">
+<meta property="og:title" content="JavaScript stacks and queues: why shift() is slow and the fix">
+<meta property="og:description" content="JavaScript stack and queue explained with real Node output: why shift() took 13.2 s on 100,000 items, the O(1) head-pointer fix, a Deque, and bracket matching.">
+<meta property="og:url" content="https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/">
+<meta property="og:image" content="https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@codesarray">
+<meta property="article:published_time" content="2026-12-02">
+<meta property="article:section" content="JavaScript">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JavaScript stacks and queues: why shift() is slow and the fix","description":"Learn JavaScript stacks and queues: push and pop as a stack, why shift() makes an array an O(n²) queue, a head-pointer Queue class, a Deque, and bracket matching with a stack.","image":"https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/cover.png","datePublished":"2026-12-02","dateModified":"2026-12-02","inLanguage":"en","author":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"publisher":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/"},"proficiencyLevel":"Intermediate","articleSection":"JavaScript","video":{"@type":"VideoObject","name":"JavaScript Stacks and Queues: Why shift() Is Slow and the Fix","url":"https://youtu.be/eJjH-BBFHUc","embedUrl":"https://youtu.be/eJjH-BBFHUc","thumbnailUrl":"https://codesarray.com/articles/javascript/intermediate/stacks-and-queues/cover.png","uploadDate":"2026-12-02T00:00:00+05:30","description":"Learn JavaScript stacks and queues: push and pop as a stack, why shift() makes an array an O(n²) queue, a head-pointer Queue class, a Deque, and bracket matching with a stack."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Articles","item":"https://codesarray.com/articles/"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"https://codesarray.com/articles/javascript/"},{"@type":"ListItem","position":3,"name":"Intermediate","item":"https://codesarray.com/articles/javascript/intermediate/"},{"@type":"ListItem","position":4,"name":"JavaScript stacks and queues: why shift() is slow and the fix"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821229152735728" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark brand" href="/">
+      <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Codesarray">
+        <path d="M38 10.4L18.4 10.4L10.4 18.4L10.4 29.6L18.4 37.6L29.6 37.6" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linejoin="round"/>
+        <circle cx="34.4" cy="37.6" r="5.32" fill="none" stroke="#ff6a13" stroke-width="4.56"/>
+      </svg>
+      CODESARRAY
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#games">Games</a>
+      <a href="/#videos">Videos</a>
+      <a href="/articles/">Articles</a>
+      <a href="/work/">Work</a>
+      <button class="mode-toggle" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+  <article class="article">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/articles/">Articles</a></li><li><a href="/articles/javascript/">JavaScript</a></li><li><a href="/articles/javascript/intermediate/">Intermediate</a></li></ol></nav>
+    <p class="meta">Lesson 7, by Codesarray, <time datetime="2026-12-02">2 December 2026</time>, 9 min read</p>
+    <h1>JavaScript stacks and queues: why shift() is slow and the fix</h1>
+    <p class="standfirst">Learn JavaScript stacks and queues: push and pop as a stack, why shift() makes an array an O(n²) queue, a head-pointer Queue class, a Deque, and bracket matching with a stack.</p>
+<p>A JavaScript stack and queue are the two simplest data structures in computing, and the ones you will use the most. This page shows why <code>push</code> and <code>pop</code> make an array a perfect stack, why <code>shift()</code> makes it a terrible queue — same 100,000 items, 13.2 seconds against 4.5 milliseconds in our run — and how one extra variable fixes it. Then we build a proper <code>Queue</code> class, a <code>Deque</code> with both ends open, and finish with a stack doing real work: checking that every bracket in a line of code closes in the right order. Everything here ran on Node 24.</p>
+<h2>A stack: last in, first out</h2>
+<p>Think of a stack of plates. A clean plate goes on top; when you need one, you take it from the top. Nobody digs a plate out of the middle. Last in, first out — LIFO. Your editor's undo history works exactly like this: every change goes on top of the pile, and Ctrl+Z takes the newest one off.</p>
+<p>In JavaScript you don't need a library for this, because an array already is a stack. <code>push</code> adds to the end, <code>pop</code> removes from the end, and both are O(1): plate number one thousand costs the same as plate number three.</p>
+<pre><code>const history = [];
+
+history.push(&quot;typed &#x27;h&#x27;&quot;);
+history.push(&quot;typed &#x27;hi&#x27;&quot;);
+history.push(&quot;deleted &#x27;i&#x27;&quot;);
+console.log(history);
+
+const undone = history.pop();
+console.log(&quot;undo:&quot;, undone);
+console.log(&quot;now:&quot;, history);
+
+console.log(&quot;peek:&quot;, history.at(-1));</code></pre>
+<pre class="out"><code>[ &quot;typed &#x27;h&#x27;&quot;, &quot;typed &#x27;hi&#x27;&quot;, &quot;deleted &#x27;i&#x27;&quot; ]
+undo: deleted &#x27;i&#x27;
+now: [ &quot;typed &#x27;h&#x27;&quot;, &quot;typed &#x27;hi&#x27;&quot; ]
+peek: typed &#x27;hi&#x27;</code></pre>
+<p>The end of the array is the top of the stack. <code>pop</code> hands back the newest edit and removes it; <code>at(-1)</code> peeks at the top without removing anything. Push, pop, peek — that's a stack. Nothing else.</p>
+<h2>A queue: first in, first out</h2>
+<p>A queue is the same idea, flipped. Think of the line at a coffee shop: you join at the back, the barista serves the front. First in, first out — FIFO. Queues are everywhere in code: print jobs, chat messages, the task queue in the event loop.</p>
+<p>The obvious JavaScript move is an array again: <code>push</code> to join at the back, <code>shift()</code> to serve the front. And it works — with ten items you'll never notice anything wrong. But <code>shift</code> is hiding something, and the hint is in the name.</p>
+<h2>The trap: what shift() really does</h2>
+<p>An array's items are numbered from zero. When <code>shift</code> removes item 0, every other item has to move down one slot: 1 becomes 0, 2 becomes 1, all the way to the end. It's the coffee line where, when the first person leaves, everyone shuffles forward one step. A hundred people in line means ninety-nine shuffles, every single time someone is served.</p>
+<p>That is O(n) work for one <code>shift</code>. Drain the whole line and it's O(n²) — a nested loop you never wrote. Don't take our word for it; measure it with <code>console.time</code>:</p>
+<pre><code>const a = Array.from({ length: 100_000 }, (_, i) =&gt; i);
+let sumA = 0;
+console.time(&quot;shift queue&quot;);
+while (a.length &gt; 0) sumA += a.shift();
+console.timeEnd(&quot;shift queue&quot;);
+
+const b = Array.from({ length: 100_000 }, (_, i) =&gt; i);
+let sumB = 0;
+let head = 0;
+console.time(&quot;pointer queue&quot;);
+while (head &lt; b.length) sumB += b[head++];
+console.timeEnd(&quot;pointer queue&quot;);</code></pre>
+<pre class="out"><code>shift queue: 13.239s
+pointer queue: 4.453ms</code></pre>
+<p>Same 100,000 items, same sums. The second loop never moves anything: one extra variable, <code>head</code>, remembers where the front of the line is, and each pass reads the item at <code>head</code> and moves it forward one slot. Nobody shuffles. That one variable made it about 3,000 times faster — no trick, just no shuffling. (Timings vary by machine; the shape of the gap doesn't.)</p>
+<h2>A Queue class with a head pointer</h2>
+<p>That pointer deserves a proper home, so wrap it in a class:</p>
+<pre><code>class Queue {
+  #items = [];
+  #head = 0;
+
+  enqueue(item) {
+    this.#items.push(item);
+  }
+
+  dequeue() {
+    if (this.size === 0) return undefined;
+    const item = this.#items[this.#head];
+    this.#items[this.#head] = undefined;
+    this.#head++;
+    return item;
+  }
+
+  peek() {
+    return this.#items[this.#head];
+  }
+
+  get size() {
+    return this.#items.length - this.#head;
+  }
+}
+
+const orders = new Queue();
+orders.enqueue(&quot;latte&quot;);
+orders.enqueue(&quot;espresso&quot;);
+orders.enqueue(&quot;mocha&quot;);
+console.log(&quot;serving:&quot;, orders.dequeue());
+console.log(&quot;next up:&quot;, orders.peek());
+console.log(&quot;waiting:&quot;, orders.size);</code></pre>
+<pre class="out"><code>serving: latte
+next up: espresso
+waiting: 2</code></pre>
+<p><code>enqueue</code> is just <code>push</code>: join at the back, O(1). <code>dequeue</code> is where the trick lives. First the guard: on an empty queue it returns <code>undefined</code> instead of crashing. Otherwise it grabs the item at <code>#head</code>, blanks the served slot so JavaScript can free that memory, and moves <code>#head</code> forward. Nothing ever shifts — O(1), every time. <code>size</code> is a getter, <code>length - head</code>, so it counts only the items still waiting even though the used slots are still in the array.</p>
+<h2>A deque: both ends open</h2>
+<p>One structure left: the deque — a double-ended queue, and you say it like "deck". Both ends are open: you can add or remove at the front and at the back. Your music app does this every day: "add to queue" puts a song at the back of the line, "play next" pushes it in at the front.</p>
+<p>One pointer isn't enough for that, so this class keeps two — <code>#head</code> marks the front, <code>#tail</code> the next free slot at the back — and stores the items in a plain object keyed by those numbers. <code>pushFront</code> moves <code>head</code> down one and stores there; the keys just go negative (-1, -2), and an object doesn't mind at all.</p>
+<pre><code>class Deque {
+  #items = {};
+  #head = 0;
+  #tail = 0;
+
+  pushBack(item) {
+    this.#items[this.#tail] = item;
+    this.#tail++;
+  }
+
+  pushFront(item) {
+    this.#head--;
+    this.#items[this.#head] = item;
+  }
+
+  popFront() {
+    if (this.size === 0) return undefined;
+    const item = this.#items[this.#head];
+    delete this.#items[this.#head];
+    this.#head++;
+    return item;
+  }
+
+  popBack() {
+    if (this.size === 0) return undefined;
+    this.#tail--;
+    const item = this.#items[this.#tail];
+    delete this.#items[this.#tail];
+    return item;
+  }
+
+  get size() {
+    return this.#tail - this.#head;
+  }
+}
+
+const playlist = new Deque();
+playlist.pushBack(&quot;song A&quot;);
+playlist.pushBack(&quot;song B&quot;);
+playlist.pushFront(&quot;play me first&quot;);
+console.log(&quot;now playing:&quot;, playlist.popFront());
+console.log(&quot;then:&quot;, playlist.popFront());
+console.log(&quot;dropped last:&quot;, playlist.popBack());
+console.log(&quot;left:&quot;, playlist.size);</code></pre>
+<pre class="out"><code>now playing: play me first
+then: song A
+dropped last: song B
+left: 0</code></pre>
+<p>Every operation is O(1): store at a pointer, move the pointer. <code>popFront</code> and <code>popBack</code> guard the empty case and <code>delete</code> the served slot; <code>size</code> is always <code>tail - head</code>.</p>
+<h2>Bracket matching with a stack</h2>
+<p>Now let's make a stack earn its keep. Every editor you've used checks whether your brackets match: each opener needs the right closer, in the right order. The rule is two sentences. See an opener? Push it. See a closer? Pop the stack, and whatever comes off must be its partner.</p>
+<pre><code>function isBalanced(code) {
+  const stack = [];
+  const pairs = { &quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot; };
+  for (const ch of code) {
+    if (ch === &quot;(&quot; || ch === &quot;[&quot; || ch === &quot;{&quot;) {
+      stack.push(ch);
+    } else if (ch in pairs) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+console.log(isBalanced(&quot;add(nums[0])&quot;));
+console.log(isBalanced(&quot;add(nums[0)]&quot;));
+console.log(isBalanced(&quot;)(&quot;));
+console.log(isBalanced(&quot;(()&quot;));</code></pre>
+<pre class="out"><code>true
+false
+false
+false</code></pre>
+<p><code>pairs</code> maps each closer to the opener it needs. The loop walks the string one character at a time: openers get pushed, and on a closer, the popped bracket is compared with the partner from the table. <code>&quot;add(nums[0)]&quot;</code> fails because the pop gives <code>[</code> when <code>(</code> is needed. The last two tests are the edge cases everyone forgets: in <code>&quot;)(&quot;</code>, a closer arrives before any opener, so <code>pop()</code> on the empty stack returns <code>undefined</code>, and <code>undefined</code> never matches — the same comparison catches it for free. And in <code>&quot;(()&quot;</code> the loop finishes happily, but a leftover opener means something never closed — that's why the function ends with <code>stack.length === 0</code> instead of <code>return true</code>. Four verdicts, one pass, one push or pop per character: O(n).</p>
+<h2>What you learned</h2>
+<ul>
+  <li>An array is already a perfect stack: <code>push</code>, <code>pop</code> and <code>at(-1)</code>, last in, first out, all O(1).</li>
+  <li><code>shift()</code> moves every remaining item down one slot, so an array is a slow queue: O(n) per serve, O(n²) to drain — 13.2 s on 100,000 items in our run.</li>
+  <li>A head pointer fixes it: the <code>Queue</code> class serves first in, first out in O(1), guards the empty case with <code>undefined</code>, and blanks served slots so memory frees.</li>
+  <li>A deque opens both ends with two pointers over a plain object: <code>pushBack</code>, <code>pushFront</code>, <code>popFront</code>, <code>popBack</code>, all O(1).</li>
+  <li>A stack of open brackets checks a whole line of code in one pass, with two edge cases: an empty pop (<code>undefined</code>) and a leftover opener.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Why is shift() slow but pop() fast?</strong> <code>pop</code> removes the last item, so nothing else has to move. <code>shift</code> removes item 0, and every remaining item must be re-indexed one slot down — O(n) work each call. The same asymmetry applies to <code>unshift</code> (slow) versus <code>push</code> (fast).</p>
+<p><strong>Should I ever use shift()?</strong> For small arrays, yes — shifting ten items is instant and the code is clear. It becomes a problem inside loops over large arrays, where the shifts add up to O(n²). If a queue can grow past a few thousand items, use a head pointer or a queue class.</p>
+<p><strong>Why does dequeue() set the slot to undefined instead of deleting it?</strong> Blanking the slot (<code>this.#items[this.#head] = undefined</code>) drops the reference so the served item can be garbage-collected, without changing the array's shape. The slot itself stays until the array is dropped; <code>size</code> uses <code>length - head</code> so those used slots are never counted.</p>
+<p><strong>What does pop() return on an empty array?</strong> <code>undefined</code> — no error is thrown. The bracket checker leans on this: when a closer arrives with nothing on the stack, <code>stack.pop() !== pairs[ch]</code> is comparing <code>undefined</code> with a bracket, which can never match, so the broken string is rejected without a separate empty check.</p>
+<p><strong>Is there a built-in queue or deque in JavaScript?</strong> No — unlike Python's <code>collections.deque</code>, JavaScript ships neither. An array is fine as a stack, and the two small classes on this page are all a queue or deque needs. Engines do optimise <code>shift</code> for some cases, but the O(n²) drain in the benchmark above is real, so don't rely on it.</p>
+<p>Next lesson: linked lists — a list built out of nothing but objects pointing at objects, and when it beats an array (and when it really doesn't).</p>
+    <p class="watch">This article goes with the video <strong>JavaScript Stacks and Queues: Why shift() Is Slow and the Fix</strong>. <a href="https://youtu.be/eJjH-BBFHUc">Watch it on YouTube</a>.</p>
+    <nav class="pager" aria-label="More in this level">
+      <a href="/articles/javascript/intermediate/promises-and-async-await/"><span>Previous</span>JavaScript promises and async/await: then, catch, Promise.all</a>
+    </nav>
+  </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 Codesarray</p>
+    <nav class="footer-links social" aria-label="Codesarray elsewhere">
+      <a href="https://www.youtube.com/@codesarray">YouTube</a>
+      <a href="https://www.instagram.com/codesarray/">Instagram</a>
+      <a href="https://x.com/codesarray">X</a>
+      <a href="https://www.facebook.com/codesarray">Facebook</a>
+    </nav>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/">Home</a>
+      <a href="/articles/">Articles</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:codesarray@gmail.com">codesarray@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
