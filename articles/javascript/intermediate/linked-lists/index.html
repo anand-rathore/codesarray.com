@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript linked lists: build, reverse, and detect a cycle: Codesarray</title>
+<meta name="description" content="JavaScript linked list tutorial with real Node output: build the classes, reverse in place with three pointers, detect a cycle, and when arrays win.">
+<link rel="canonical" href="https://codesarray.com/articles/javascript/intermediate/linked-lists/">
+<meta name="theme-color" content="#1d2024">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Codesarray">
+<meta property="og:title" content="JavaScript linked lists: build, reverse, and detect a cycle">
+<meta property="og:description" content="JavaScript linked list tutorial with real Node output: build the classes, reverse in place with three pointers, detect a cycle, and when arrays win.">
+<meta property="og:url" content="https://codesarray.com/articles/javascript/intermediate/linked-lists/">
+<meta property="og:image" content="https://codesarray.com/articles/javascript/intermediate/linked-lists/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@codesarray">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:section" content="JavaScript">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JavaScript linked lists: build, reverse, and detect a cycle","description":"Learn JavaScript linked lists: build Node and LinkedList classes, reverse the chain in place with three pointers, unlink from a doubly linked list, detect a cycle with Floyd's two runners, and see when an array still wins.","image":"https://codesarray.com/articles/javascript/intermediate/linked-lists/cover.png","datePublished":"2026-12-03","dateModified":"2026-12-03","inLanguage":"en","author":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"publisher":{"@type":"Organization","name":"Codesarray","url":"https://codesarray.com/","logo":{"@type":"ImageObject","url":"https://codesarray.com/brand/logo/mark-tile-1024.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://codesarray.com/articles/javascript/intermediate/linked-lists/"},"proficiencyLevel":"Intermediate","articleSection":"JavaScript","video":{"@type":"VideoObject","name":"JavaScript Linked Lists: Build, Reverse, Detect a Cycle","url":"https://youtu.be/9najXTu4xaA","embedUrl":"https://youtu.be/9najXTu4xaA","thumbnailUrl":"https://codesarray.com/articles/javascript/intermediate/linked-lists/cover.png","uploadDate":"2026-12-03T00:00:00+05:30","description":"Learn JavaScript linked lists: build Node and LinkedList classes, reverse the chain in place with three pointers, unlink from a doubly linked list, detect a cycle with Floyd's two runners, and see when an array still wins."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Articles","item":"https://codesarray.com/articles/"},{"@type":"ListItem","position":2,"name":"JavaScript","item":"https://codesarray.com/articles/javascript/"},{"@type":"ListItem","position":3,"name":"Intermediate","item":"https://codesarray.com/articles/javascript/intermediate/"},{"@type":"ListItem","position":4,"name":"JavaScript linked lists: build, reverse, and detect a cycle"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821229152735728" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark brand" href="/">
+      <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Codesarray">
+        <path d="M38 10.4L18.4 10.4L10.4 18.4L10.4 29.6L18.4 37.6L29.6 37.6" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linejoin="round"/>
+        <circle cx="34.4" cy="37.6" r="5.32" fill="none" stroke="#ff6a13" stroke-width="4.56"/>
+      </svg>
+      CODESARRAY
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#games">Games</a>
+      <a href="/#videos">Videos</a>
+      <a href="/articles/">Articles</a>
+      <a href="/work/">Work</a>
+      <button class="mode-toggle" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+  <article class="article">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/articles/">Articles</a></li><li><a href="/articles/javascript/">JavaScript</a></li><li><a href="/articles/javascript/intermediate/">Intermediate</a></li></ol></nav>
+    <p class="meta">Lesson 8, by Codesarray, <time datetime="2026-12-03">3 December 2026</time>, 12 min read</p>
+    <h1>JavaScript linked lists: build, reverse, and detect a cycle</h1>
+    <p class="standfirst">Learn JavaScript linked lists: build Node and LinkedList classes, reverse the chain in place with three pointers, unlink from a doubly linked list, detect a cycle with Floyd's two runners, and see when an array still wins.</p>
+<p>A JavaScript linked list is a chain of plain objects pointing at each other — the structure behind undo histories, music queues, and the most famous interview question in programming. By the end of this page you will build one with a <code>Node</code> and a <code>LinkedList</code> class, reverse it in place with three pointers, unlink a node from a doubly linked list in two assignments, detect a cycle with Floyd's two runners, and — just as important — know when a boring old array still wins. Every snippet ran on Node 24 and every output is real.</p>
+<h2>What a linked list is</h2>
+<p>Think of a treasure hunt. Each clue holds two things: a prize, and directions to the next clue. You never get a map of the whole hunt; you are only told where the first clue is. In code, each clue is a node: a tiny object with a <code>value</code> and a <code>next</code> pointer to the following node. The list itself remembers exactly one thing — the <code>head</code>, where the chain starts. From there you follow <code>next</code>, to <code>next</code>, to <code>next</code>, until a node's <code>next</code> is <code>null</code>. Null means the hunt is over. No slots, no numbering: just objects pointing at each other.</p>
+<h2>Why bother: prepend is O(1)</h2>
+<p>Insert at the front of an array and every item already in it has to step one slot to the right before slot 0 is free. A hundred thousand items means a hundred thousand moves, every single time. The linked list does the same job in two pointer moves: make one new node, point its <code>next</code> at the current head, point <code>head</code> at the new node. Nobody else in the chain even notices. It costs O(1) whether the list holds three nodes or three million.</p>
+<p>The price shows up when you want something by position. <code>nums[500]</code> in an array is one step — the slots sit side by side and the engine just does the maths. A linked list has no index: there is one way in, at the head, and one way forward, hop by hop. Node 500 is 500 hops; the last node is a walk of the whole chain, O(n). That trade — cheap changes, expensive positions — is the whole story, and the benchmark at the end puts numbers on both sides.</p>
+<h2>The Node and LinkedList classes</h2>
+<p>The real thing is shorter than its reputation:</p>
+<pre><code>class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
+  }
+}
+
+class LinkedList {
+  constructor() {
+    this.head = null;
+  }
+
+  prepend(value) {
+    const node = new Node(value);
+    node.next = this.head;
+    this.head = node;
+    return this;
+  }
+
+  append(value) {
+    const node = new Node(value);
+    if (!this.head) {
+      this.head = node;
+      return this;
+    }
+    let last = this.head;
+    while (last.next) last = last.next;
+    last.next = node;
+    return this;
+  }
+
+  toArray() {
+    const out = [];
+    for (let node = this.head; node; node = node.next) {
+      out.push(node.value);
+    }
+    return out;
+  }
+
+  reverse() {
+    let prev = null;
+    let current = this.head;
+    while (current) {
+      const next = current.next;
+      current.next = prev;
+      prev = current;
+      current = next;
+    }
+    this.head = prev;
+    return this;
+  }
+}
+
+const list = new LinkedList();
+list.append(&quot;a&quot;).append(&quot;b&quot;).append(&quot;c&quot;);
+list.prepend(&quot;start&quot;);
+console.log(list.toArray());
+
+list.reverse();
+console.log(list.toArray());</code></pre>
+<pre class="out"><code>[ &#x27;start&#x27;, &#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27; ]
+[ &#x27;c&#x27;, &#x27;b&#x27;, &#x27;a&#x27;, &#x27;start&#x27; ]</code></pre>
+<p><code>Node</code> is a value and a <code>next</code> that starts as <code>null</code> — a fresh node points nowhere. <code>LinkedList</code>'s constructor stores exactly one thing, <code>head</code>, which begins as <code>null</code>: an empty list.</p>
+<p><code>prepend</code> is the star: wrap the value in a node, point the node's <code>next</code> at the current head, crown it the new head. Two pointer moves, O(1), exactly the diagram from the section above. <code>append</code> is the honest one: if the list is empty the new node simply becomes head, otherwise the <code>while</code> loop walks to the last node — the one whose <code>next</code> is <code>null</code> — and hooks the new node onto the end. That walk is what makes a plain append O(n). <code>toArray</code> is the traversal loop every linked list operation is built on: start at head, push each value, step to <code>next</code>, stop at <code>null</code>. Each method returns <code>this</code>, so the calls chain.</p>
+<h2>Reverse in place: three pointers</h2>
+<p>Reversing a linked list in place is the classic interview question, because it needs three pointers and zero spare memory. The idea: walk the chain once and turn each arrow around, so instead of pointing forward it points back at the node you just left. The catch is that the moment you flip an arrow, you have lost your road forward — so you keep three fingers on the chain:</p>
+<ul>
+  <li><code>prev</code> — the part already flipped (starts as <code>null</code>, because the first node you flip becomes the tail, and a tail points at nothing).</li>
+  <li><code>current</code> — the node being flipped right now (starts at <code>head</code>).</li>
+  <li><code>next</code> — a bookmark that remembers the rest of the chain before you cut it loose.</li>
+</ul>
+<p>Each pass of the loop in <code>reverse()</code> above does three things, in an order that matters. Bookmark: <code>const next = current.next</code> saves the road forward before anything is touched. Flip: <code>current.next = prev</code> points this node backwards. Step: <code>prev</code> becomes <code>current</code>, and <code>current</code> becomes the bookmark. When <code>current</code> runs off the end and hits <code>null</code>, every arrow is flipped and <code>head</code> is handed to <code>prev</code> — the old tail. That is why the run above prints <code>[ &#x27;start&#x27;, &#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27; ]</code> and then, after one call, <code>[ &#x27;c&#x27;, &#x27;b&#x27;, &#x27;a&#x27;, &#x27;start&#x27; ]</code>. One visit per node: O(n), no extra array, no recursion.</p>
+<h2>Doubly linked lists: next and prev</h2>
+<p>So far every arrow points one way, which means you can never back up. A doubly linked list gives every node two pointers, <code>next</code> and <code>prev</code>. Your browser's back and forward buttons live on exactly this idea: each page remembers the one before it and the one after it.</p>
+<p>The superpower is deletion. In a singly linked list, before you can unlink a node you have to walk from the head just to find who points at it. In a doubly linked list the node already knows both neighbours, so you simply introduce them to each other:</p>
+<pre><code>class DoublyNode {
+  constructor(value) {
+    this.value = value;
+    this.prev = null;
+    this.next = null;
+  }
+}
+
+const a = new DoublyNode(&quot;a&quot;);
+const b = new DoublyNode(&quot;b&quot;);
+const c = new DoublyNode(&quot;c&quot;);
+a.next = b; b.prev = a;
+b.next = c; c.prev = b;
+
+a.next = b.next;
+c.prev = b.prev;
+
+console.log(a.next.value);
+console.log(c.prev.value);</code></pre>
+<pre class="out"><code>c
+a</code></pre>
+<p>Two assignments and <code>b</code> is out of the chain: <code>a</code>'s next skips ahead to <code>c</code>, <code>c</code>'s prev looks back to <code>a</code>. O(1), no walking, no shifting. This is also the classic way to build the deque from <a href="/articles/javascript/intermediate/stacks-and-queues/">the stacks and queues lesson</a>: a doubly linked list is fast at both ends.</p>
+<h2>Detect a cycle: Floyd's two runners</h2>
+<p>What happens if some node's <code>next</code> points backwards, at an earlier node? The chain becomes a circle. Nothing crashes — it is sneakier than that: every walk becomes an infinite loop. <code>toArray</code> never finds <code>null</code>, <code>reverse</code> never finishes, your program just hangs.</p>
+<p>Floyd's cycle detection — the tortoise and the hare — finds the circle without walking forever. Put two runners on the chain: <code>slow</code> hops one node at a time, <code>fast</code> hops two. If the chain has an end, <code>fast</code> reaches <code>null</code> and there is no cycle. If the chain is a circle, <code>fast</code> comes around behind <code>slow</code> and catches him, the way a sprinter laps a jogger on a running track. The moment both runners stand on the same node, the loop is proved.</p>
+<pre><code>function hasCycle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+
+const a = { value: &quot;a&quot;, next: null };
+const b = { value: &quot;b&quot;, next: null };
+const c = { value: &quot;c&quot;, next: null };
+a.next = b;
+b.next = c;
+
+console.log(hasCycle(a));
+
+c.next = a;
+console.log(hasCycle(a));</code></pre>
+<pre class="out"><code>false
+true</code></pre>
+<p>The <code>while</code> condition is the safety rail: <code>fast</code> must exist, and so must <code>fast.next</code>, otherwise <code>fast.next.next</code> would crash at the end of a normal list. The comparison is <code>===</code> on the nodes themselves — it asks whether <code>slow</code> and <code>fast</code> are literally the same object, not whether two values look alike. The test builds three plain object nodes (a node doesn't need a class, just <code>value</code> and <code>next</code>), gets <code>false</code> on the straight chain, then one line — <code>c.next = a</code> — closes the circle and the same chain reports <code>true</code>. Hand it an empty list and <code>head</code> is <code>null</code>, the loop never starts, and it calmly returns <code>false</code>.</p>
+<h2>The honest benchmark: when an array wins</h2>
+<p>Both trades, same machine, one run, measured with <code>console.time</code>:</p>
+<pre><code>const N = 100_000;
+
+console.time(&quot;array unshift&quot;);
+const arr = [];
+for (let i = 0; i &lt; N; i++) arr.unshift(i);
+console.timeEnd(&quot;array unshift&quot;);
+
+console.time(&quot;list prepend&quot;);
+let head = null;
+for (let i = 0; i &lt; N; i++) head = { value: i, next: head };
+console.timeEnd(&quot;list prepend&quot;);
+
+console.time(&quot;array read item 50000, x1000&quot;);
+let a = 0;
+for (let i = 0; i &lt; 1000; i++) a += arr[50_000];
+console.timeEnd(&quot;array read item 50000, x1000&quot;);
+
+console.time(&quot;list read item 50000, x1000&quot;);
+let b = 0;
+for (let i = 0; i &lt; 1000; i++) {
+  let node = head;
+  for (let k = 0; k &lt; 50_000; k++) node = node.next;
+  b += node.value;
+}
+console.timeEnd(&quot;list read item 50000, x1000&quot;);</code></pre>
+<pre class="out"><code>array unshift: 726.99ms
+list prepend: 3.187ms
+array read item 50000, x1000: 0.019ms
+list read item 50000, x1000: 68.421ms</code></pre>
+<p>A hundred thousand inserts at the front: <code>unshift</code> took about 727 ms, because every insert shuffles everything after it; the list prepend took about 3 ms — a couple of hundred times faster. Then the other direction: reading item 50,000 a thousand times took 0.019 ms in the array (index maths, one jump per read) and 68.4 ms in the list, thousands of times slower, because every single read walks 50,000 hops. (Timings vary by machine; the shape of the gap doesn't.)</p>
+<p>And day to day, arrays win even more often than that: their items sit next to each other in memory, so plain loops run faster, and V8 has spent twenty years tuning them. The rule: reach for a linked list when the work is constant inserting and removing at the ends, or mid-chain with the node already in hand. Reach for an array for everything else.</p>
+<h2>What you learned</h2>
+<ul>
+  <li>A linked list is nodes — a <code>value</code> plus a <code>next</code> pointer — chained from <code>head</code> to <code>null</code>; no slots, no index.</li>
+  <li><code>prepend</code> is two pointer moves, O(1); anything by position is a hop-by-hop walk, O(n); a plain <code>append</code> is O(n) because it walks to the end.</li>
+  <li>Reverse in place is the three-pointer walk — bookmark, flip, step — one visit per node, no extra memory.</li>
+  <li>A doubly linked list adds <code>prev</code> and unlinks a node in two assignments, O(1).</li>
+  <li>Floyd's two runners (<code>slow</code> one hop, <code>fast</code> two) detect a cycle before your loop hangs forever; the check is <code>===</code> on the nodes themselves.</li>
+  <li>In one real run: the list won 100,000 front inserts 727 ms to 3 ms, and the array won reading item 50,000 by thousands of times — a linked list is a specialist's tool, not a default.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Does JavaScript have a built-in linked list?</strong> No. Unlike Java's <code>LinkedList</code>, JavaScript ships nothing — but it needs nothing either: a node is just an object with <code>value</code> and <code>next</code>, as the <code>hasCycle</code> test shows. The 50-line class on this page is the whole structure.</p>
+<p><strong>Why is my reverse() losing nodes?</strong> Almost always the order inside the loop. The bookmark line — <code>const next = current.next</code> — must run before the flip <code>current.next = prev</code>; flip first and the rest of the chain is unreachable. And the new head is <code>prev</code> after the loop, not <code>current</code> (which is <code>null</code> by then).</p>
+<p><strong>Why does hasCycle check fast &amp;&amp; fast.next?</strong> Because <code>fast</code> jumps two nodes with <code>fast.next.next</code>. On a normal list <code>fast</code> eventually lands on the last node (<code>fast.next</code> is <code>null</code>) or runs past it (<code>fast</code> is <code>null</code>); either way, reading <code>.next.next</code> without the guard throws <code>TypeError: Cannot read properties of null</code>. The guard makes both endings exit the loop cleanly with <code>false</code>.</p>
+<p><strong>When should I actually use a linked list in JavaScript?</strong> When the work is constant inserting or removing at the ends or mid-chain with the node already in hand: queues and deques, LRU caches, undo chains. For reading by index, searching, or plain loops over data, an array is faster — often by a lot, as the benchmark shows.</p>
+<p><strong>Isn't unshift fast enough in practice?</strong> For a handful of items, yes. The 727 ms in the benchmark is 100,000 unshifts in a loop — O(n) each, O(n²) in total, the same trap as <code>shift()</code> in <a href="/articles/javascript/intermediate/stacks-and-queues/">the stacks and queues lesson</a>. If front inserts happen inside a loop that can grow, use a list (or build backwards and reverse once).</p>
+<p>Next lesson: recursion — a function that calls itself, the call stack drawn so you can finally see it, and why one missing stop condition crashes your program with a stack overflow.</p>
+    <p class="watch">This article goes with the video <strong>JavaScript Linked Lists: Build, Reverse, Detect a Cycle</strong>. <a href="https://youtu.be/9najXTu4xaA">Watch it on YouTube</a>.</p>
+    <nav class="pager" aria-label="More in this level">
+      <a href="/articles/javascript/intermediate/stacks-and-queues/"><span>Previous</span>JavaScript stacks and queues: why shift() is slow and the fix</a>
+    </nav>
+  </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 Codesarray</p>
+    <nav class="footer-links social" aria-label="Codesarray elsewhere">
+      <a href="https://www.youtube.com/@codesarray">YouTube</a>
+      <a href="https://www.instagram.com/codesarray/">Instagram</a>
+      <a href="https://x.com/codesarray">X</a>
+      <a href="https://www.facebook.com/codesarray">Facebook</a>
+    </nav>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/">Home</a>
+      <a href="/articles/">Articles</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:codesarray@gmail.com">codesarray@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
